@@ -40,7 +40,7 @@
     <div class="table-wrap">
       <el-table
         v-loading="loading"
-        :data="rows"
+        :data="rows.list"
         border
         stripe
         height="100%"
@@ -76,6 +76,22 @@
             />
             <span v-else class="cell-editable" @dblclick="startEdit(row, 'code')">
               {{ row.code || '-' }}
+            </span>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="amount" label="金额" min-width="100">
+          <template #default="{ row }">
+            <el-input
+              v-if="isEditing(row, 'amount')"
+              v-model="editingValue"
+              size="small"
+              @blur="saveCell(row, 'amount')"
+              @keyup.enter="saveCell(row, 'amount')"
+              @keyup.esc="cancelEdit"
+            />
+            <span v-else class="cell-editable" @dblclick="startEdit(row, 'amount')">
+              {{ row.amount || '-' }}
             </span>
           </template>
         </el-table-column>
@@ -149,6 +165,9 @@
         </el-form-item>
         <el-form-item label="编码" prop="code">
           <el-input v-model="form.code" placeholder="请输入编码" />
+        </el-form-item>
+        <el-form-item label="金额" prop="code">
+          <el-input v-model="form.amount" placeholder="请输入金额" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
@@ -247,6 +266,7 @@ const submitCreate = async () => {
   try {
     await request.post('/listTable', {
       name: form.value.name.trim(),
+      amount: form.value.amount.trim(),
       code: form.value.code ? form.value.code.trim() : '',
       status: form.value.status,
       remark: form.value.remark ? form.value.remark.trim() : '',
